@@ -4,6 +4,7 @@ import ReportService from "services/Report.service.js";
 import dayjs from "dayjs";
 import { formatMoney } from "utils/utils.js";
 import { PiPrinterFill } from "react-icons/pi";
+import { buildFactoryRows } from "./buildFactoryRows";
 import "./UIFactoryReport.css";
 
 const MAX_SELECTABLE_DATE = dayjs("2025-11-01");
@@ -19,102 +20,11 @@ const UIFactoryReport = () => {
     return current.isBefore(MAX_SELECTABLE_DATE, "day");
   };
 
-  const masterProductList = [
-    { code: "PCW43", productname: "C4.00", productcolumn: "PC Wire" },
-    { code: "PCW42", productname: "4.00", productcolumn: "PC Wire" },
-    { code: "PCW52", productname: "5.00", productcolumn: "PC Wire" },
-    { code: "PCW72", productname: "7.00", productcolumn: "PC Wire" },
-    { code: "PCW92", productname: "9.00", productcolumn: "PC Wire" },
-    { code: "PCS93", productname: "9.30", productcolumn: "PC Strand" },
-    { code: "PCS95", productname: "9.53", productcolumn: "PC Strand" },
-    { code: "PCS127", productname: "12.70", productcolumn: "PC Strand" },
-    { code: "CRD28", productname: "2.8", productcolumn: "Cold Drawn" },
-    { code: "CRD30", productname: "3.0", productcolumn: "Cold Drawn" },
-    { code: "CRD36", productname: "3.6", productcolumn: "Cold Drawn" },
-    { code: "CRD40", productname: "4.0", productcolumn: "Cold Drawn" },
-    // เพิ่มรายการอื่นๆ ตามต้องการ
-  ];
-
   const fetchReport = (value) => {
-  let reqData = { dateQuery: value };
-
-  ReportService.FactoryReport(reqData).then((res) => {
-    if (res.status === 200) {
-      // สร้าง map จาก code สำหรับข้อมูลที่ได้จาก SQL
-      const sqlDataMap = {};
-      res.data.items.forEach((item) => {
-        sqlDataMap[item.code] = item;
-      });
-      // สร้าง dataList โดยวน masterProductList แล้วเติมข้อมูลจาก SQL ถ้ามี
-      const addColumn = masterProductList.map((master) => ({
-        ...master,
-        ...sqlDataMap[master.code], // ถ้ามีข้อมูลจาก SQL จะถูกนำมาทับ
-      }));
-
-      // ฟังก์ชันรวมค่าทุกคอลัมน์
-      const sumCols = (arr, cols) => {
-        const result = {};
-        cols.forEach((col) => {
-          result[col] = arr.reduce((sum, item) => sum + (item[col] || 0), 0);
-        });
-        return result;
-      };
-
-      // รายชื่อคอลัมน์ที่ต้องการรวม
-      const sumColumns = [
-        "daily",
-        "total_act",
-        "actual",
-        "sold_daily",
-        "sold_total_act",
-        "sold_actual",
-        "stock",
-        "no_test",
-      ];
-
-      // ผลรวมแต่ละกลุ่ม
-      // Cold Drawn
-      const coldDrawnStartIdx = addColumn.findIndex((item) => item.code === "CRD28");
-      const coldDrawnEndIdx = addColumn.findIndex((item) => item.code === "CRD40");
-      const coldDrawnArr = addColumn.slice(coldDrawnStartIdx, coldDrawnEndIdx + 1);
-      const totalColdDrawn = sumCols(coldDrawnArr, sumColumns);
-      addColumn.splice(coldDrawnEndIdx + 1, 0, {
-        key: "total-coldrawn",
-        productcolumn: "",
-        productname: "Total",
-        ...totalColdDrawn,
-      });
-
-      // PC Strand
-      const pcStrandStartIdx = addColumn.findIndex((item) => item.code === "PCS93");
-      const pcStrandEndIdx = addColumn.findIndex((item) => item.code === "PCS127");
-      const pcStrandArr = addColumn.slice(pcStrandStartIdx, pcStrandEndIdx + 1);
-      const totalPCStrand = sumCols(pcStrandArr, sumColumns);
-      addColumn.splice(pcStrandEndIdx + 1, 0, {
-        key: "total-pcstrand",
-        productcolumn: "",
-        productname: "Total",
-        ...totalPCStrand,
-      });
-
-      // PC Wire
-      const pcWireStartIdx = addColumn.findIndex((item) => item.code === "PCW43");
-      const pcWireEndIdx = addColumn.findIndex((item) => item.code === "PCW92");
-      const pcWireArr = addColumn.slice(pcWireStartIdx, pcWireEndIdx + 1);
-      const totalPCWire = sumCols(pcWireArr, sumColumns);
-      addColumn.splice(pcWireEndIdx + 1, 0, {
-        key: "total-pcwire",
-        productcolumn: "",
-        productname: "Total",
-        ...totalPCWire,
-      });
-
-      setDataList(addColumn);
-    } else {
-      console.error("Failed to fetch data:", res);
-    }
-  });
-};
+    ReportService.FactoryReport({ dateQuery: value }).then((res) => {
+      if (res.status === 200) setDataList(buildFactoryRows(res.data.items));
+    });
+  };
 
   useEffect(() => {
     // เรียกใช้ fetchReport เมื่อคอมโพเนนต์ถูกโหลด
@@ -128,12 +38,7 @@ const UIFactoryReport = () => {
       key: "productcolumn",
       align: "center",
       colSpan: 2,
-      onCell: (_, index) => {
-        if (index === 0) return { rowSpan: 6 };
-        if (index === 6) return { rowSpan: 4 };
-        if (index === 10) return { rowSpan: 5 };
-        return { rowSpan: 0 };
-      },
+      onCell: (record) => ({ rowSpan: record.rowSpan }),
     },
     {
       title: "ผลิตภัณฑ์2",

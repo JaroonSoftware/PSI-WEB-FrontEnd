@@ -30,13 +30,13 @@
 
 .factory-report-page-form {
   width: 297mm;
-  height: 210mm;
+  min-height: 210mm;
   margin: 0 auto;
   box-sizing: border-box;
   padding: 5mm 6mm;
   background: #fff;
   color: #000;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .factory-report-print .print-header {
@@ -59,8 +59,8 @@
   border-color: #1565c0 !important;
 }
 
-.factory-report-print .ant-table-wrapper {
-  page-break-inside: avoid;
+.factory-report-page-form .ant-table-tbody > tr {
+  break-inside: avoid;
 }
 
 .factory-report-print .ant-table-thead > tr > th,
@@ -142,8 +142,8 @@
 
   .factory-report-page-form {
     width: 297mm;
-    height: 210mm;
-    overflow: hidden;
+    min-height: 0;
+    overflow: visible;
     padding: 4mm 5mm;
     background: #ffffff !important;
   }
