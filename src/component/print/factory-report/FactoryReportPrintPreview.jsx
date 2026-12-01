@@ -25,6 +25,7 @@ const masterProductList = [
   { code: "PCS127", productname: "12.70", productcolumn: "PC Strand" },
   { code: "CRD28", productname: "2.8", productcolumn: "Cold Drawn" },
   { code: "CRD30", productname: "3.0", productcolumn: "Cold Drawn" },
+  { code: "CRD36", productname: "3.6", productcolumn: "Cold Drawn" },
   { code: "CRD40", productname: "4.0", productcolumn: "Cold Drawn" },
 ];
 
@@ -123,9 +124,9 @@ function FactoryReportPrintPreview() {
       colSpan: 2,
       onCell: (_, index) => {
         if (index === 0) return { rowSpan: 6 };
-        if (index === 6 || index === 10) return { rowSpan: 4 };
-        if ([1,2,3,4,5,7,8,9,11,12,13].includes(index)) return { rowSpan: 0 };
-        return {};
+        if (index === 6) return { rowSpan: 4 };
+        if (index === 10) return { rowSpan: 5 };
+        return { rowSpan: 0 };
       },
     },
     { title: "ผลิตภัณฑ์2", dataIndex: "productname", key: "productname", align: "center", colSpan: 0 },

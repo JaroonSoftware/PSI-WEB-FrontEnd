@@ -83,6 +83,13 @@ export const buildAccessColumn = ({ onInvoiceClick } = {}) => [
     },
   },
   {
+    title: "จำนวน",
+    dataIndex: "coil_count",
+    key: "coil_count",
+    align: "center",
+    render: (count) => count == null ? "" : formatMoney(count, 0),
+  },
+  {
     title: "น้ำหนัก",
     dataIndex: "tot_unt",
     key: "tot_unt",

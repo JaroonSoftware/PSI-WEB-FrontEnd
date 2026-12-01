@@ -30,6 +30,7 @@ const UIFactoryReport = () => {
     { code: "PCS127", productname: "12.70", productcolumn: "PC Strand" },
     { code: "CRD28", productname: "2.8", productcolumn: "Cold Drawn" },
     { code: "CRD30", productname: "3.0", productcolumn: "Cold Drawn" },
+    { code: "CRD36", productname: "3.6", productcolumn: "Cold Drawn" },
     { code: "CRD40", productname: "4.0", productcolumn: "Cold Drawn" },
     // เพิ่มรายการอื่นๆ ตามต้องการ
   ];
@@ -128,34 +129,10 @@ const UIFactoryReport = () => {
       align: "center",
       colSpan: 2,
       onCell: (_, index) => {
-        if (index === 0) {
-          return {
-            rowSpan: 6,
-          };
-        }
-        if (index === 6 || index === 10) {
-          return {
-            rowSpan: 4,
-          };
-        }
-        if (
-          index === 1 ||
-          index === 2 ||
-          index === 3 ||
-          index === 4 ||
-          index === 5 ||
-          index === 7 ||
-          index === 8 ||
-          index === 9 ||
-          index === 11 ||
-          index === 12 ||
-          index === 13
-        ) {
-          return {
-            rowSpan: 0,
-          };
-        }
-        return {};
+        if (index === 0) return { rowSpan: 6 };
+        if (index === 6) return { rowSpan: 4 };
+        if (index === 10) return { rowSpan: 5 };
+        return { rowSpan: 0 };
       },
     },
     {
@@ -338,7 +315,7 @@ const UIFactoryReport = () => {
             const grandTotalSoldDaily = sumCol("sold_daily");
             const grandTotalSoldTotalAct = sumCol("sold_total_act");
             const grandTotalSoldActual = sumCol("sold_actual");
-            const grandTotalPsi = sumCol("psi");
+            const grandTotalPsi = sumCol("stock");
             const grandTotalNoTest = sumCol("no_test");
 
             return (
